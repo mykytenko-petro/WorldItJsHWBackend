@@ -1,4 +1,3 @@
-import { ValidationError } from "yup";
 import {
     DuplicateError,
     InvalidCredentialsError,
@@ -10,7 +9,6 @@ import {
     readRefreshToken,
     setUserTokens,
 } from "../../cookies/user";
-import { validateLoginBody, validateRegisterBody } from "../dto/validation";
 import type { UserHandlerContract } from "./user.types";
 
 export function createUserHandler(
@@ -19,16 +17,12 @@ export function createUserHandler(
     return {
         async register(req, res) {
             try {
-                const { email, password } = await validateRegisterBody(
-                    req.body,
-                );
+                const { email, password } = req.body;
                 const user = await service.register(email, password);
 
                 res.status(201).json(user);
             } catch (error) {
-                if (error instanceof ValidationError) {
-                    res.status(422).json({ error: error.message });
-                } else if (error instanceof DuplicateError) {
+                if (error instanceof DuplicateError) {
                     res.status(409).json({ error: error.message });
                 }
             }
@@ -36,15 +30,13 @@ export function createUserHandler(
 
         async login(req, res) {
             try {
-                const { email, password } = await validateLoginBody(req.body);
+                const { email, password } = req.body;
                 const result = await service.login(email, password);
 
                 setUserTokens(res, result.accessToken, result.refreshToken);
                 res.status(200).json(result.user);
             } catch (error) {
-                if (error instanceof ValidationError) {
-                    res.status(422).json({ error: error.message });
-                } else if (
+                if (
                     error instanceof InvalidCredentialsError ||
                     error instanceof NotFoundError
                 ) {

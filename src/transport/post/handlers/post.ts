@@ -1,11 +1,5 @@
-import { ValidationError } from "yup";
 import { NotFoundError } from "../../../domain/shared/errors";
 import type { PostServiceContract } from "../../../services/post/post.types";
-import {
-    validateCreatePostBody,
-    validateGetPostByIdParams,
-    validateGetPostsQuery,
-} from "../dto/validation";
 import type { PostHandlerContract } from "./post.types";
 
 export function createPostHandler(
@@ -14,34 +8,22 @@ export function createPostHandler(
     return {
         async getAllPosts(req, res) {
             try {
-                const { category, take } = await validateGetPostsQuery(
-                    req.query,
-                );
+                const { category, take } = req.query;
                 const result = await service.getAllPosts(category, take);
 
                 res.status(200).json(result);
-            } catch (error) {
-                if (error instanceof ValidationError) {
-                    res.status(422).json({
-                        error: error.message,
-                    });
-                } else {
-                    res.status(500).end();
-                }
+            } catch {
+                res.status(500).end();
             }
         },
 
         async getPostById(req, res) {
             try {
-                const { id } = await validateGetPostByIdParams(req.params);
+                const { id } = req.params;
                 const result = await service.getPostById(id);
                 res.status(200).json(result);
             } catch (error) {
-                if (error instanceof ValidationError) {
-                    res.status(422).json({
-                        error: error.message,
-                    });
-                } else if (error instanceof NotFoundError) {
+                if (error instanceof NotFoundError) {
                     res.status(404).json({
                         error: error.message,
                     });
@@ -53,8 +35,7 @@ export function createPostHandler(
 
         async createPost(req, res) {
             try {
-                const { title, content, authorId, categoryId } =
-                    await validateCreatePostBody(req.body);
+                const { title, content, authorId, categoryId } = req.body;
 
                 const result = await service.createPost(
                     title,
@@ -65,11 +46,7 @@ export function createPostHandler(
 
                 res.status(201).json(result);
             } catch (error) {
-                if (error instanceof ValidationError) {
-                    res.status(422).json({
-                        error: error.message,
-                    });
-                } else if (error instanceof NotFoundError) {
+                if (error instanceof NotFoundError) {
                     res.status(404).json({
                         error: error.message,
                     });

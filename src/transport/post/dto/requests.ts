@@ -1,10 +1,10 @@
 export interface GetPostsQuery {
     category?: string;
-    take?: string;
+    take?: number;
 }
 
 export interface GetPostByIdParams {
-    id: string;
+    id: number;
 }
 
 export interface CreatePostBody {
