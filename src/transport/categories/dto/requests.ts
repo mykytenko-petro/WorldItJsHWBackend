@@ -1,3 +1,3 @@
 export interface GetCategoryByIdParams {
-    id: string;
+    id: number;
 }

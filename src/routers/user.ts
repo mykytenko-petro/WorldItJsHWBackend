@@ -1,4 +1,6 @@
 import { type RequestHandler, Router } from "express";
+import { createValidate } from "../transport/shared/middleware/validate";
+import { credentialsBodySchema } from "../transport/user/dto/validation";
 import type { UserHandlerContract } from "../transport/user/handlers/user.types";
 
 export function createUserRouter(
@@ -7,8 +9,16 @@ export function createUserRouter(
 ) {
     const userRouter = Router();
 
-    userRouter.post("/register", userHandler.register);
-    userRouter.post("/login", userHandler.login);
+    userRouter.post(
+        "/register",
+        createValidate({ body: credentialsBodySchema }),
+        userHandler.register,
+    );
+    userRouter.post(
+        "/login",
+        createValidate({ body: credentialsBodySchema }),
+        userHandler.login,
+    );
     userRouter.post("/refresh", userHandler.refresh);
     userRouter.get("/me", requireAuth, userHandler.me);
     userRouter.get("/logout", userHandler.logout);

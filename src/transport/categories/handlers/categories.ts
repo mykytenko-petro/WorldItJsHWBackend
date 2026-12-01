@@ -1,10 +1,5 @@
-import { ValidationError } from "yup";
 import { DuplicateError, NotFoundError } from "../../../domain/shared/errors";
 import type { CategoriesServiceContract } from "../../../services/categories/categories.types";
-import {
-    validateCreateCategoryBody,
-    validateGetCategoryByIdParams,
-} from "../dto/validation";
 import type { CategoriesHandlerContract } from "./categories.types";
 
 export function createCategoriesHandler(
@@ -19,16 +14,12 @@ export function createCategoriesHandler(
 
         async getCategoryById(req, res) {
             try {
-                const { id } = await validateGetCategoryByIdParams(req.params);
+                const { id } = req.params;
                 const result = await service.getCategoryById(id);
 
                 res.status(200).json(result);
             } catch (error) {
-                if (error instanceof ValidationError) {
-                    res.status(422).json({
-                        error: error.message,
-                    });
-                } else if (error instanceof NotFoundError) {
+                if (error instanceof NotFoundError) {
                     res.status(404).json({
                         error: error.message,
                     });
@@ -39,38 +30,22 @@ export function createCategoriesHandler(
         },
 
         async createCategory(req, res) {
-            try {
-                const { name } = await validateCreateCategoryBody(req.body);
+            const { name } = req.body;
 
-                try {
-                    const result = await service.createCategory(name);
-                    res.status(201).json(result);
-                } catch (error) {
-                    if (error instanceof DuplicateError) {
-                        res.status(409).json({
-                            error: `category with name: ${name} exists`,
-                        });
-                    } else {
-                        throw error;
-                    }
-                }
+            try {
+                const result = await service.createCategory(name);
+                res.status(201).json(result);
             } catch (error) {
-                if (error instanceof ValidationError) {
-                    res.status(422).json({
-                        error: error.message,
-                    });
-                } else if (error instanceof DuplicateError) {
+                if (error instanceof DuplicateError) {
                     res.status(409).json({
+                        error: `category with name: ${name} exists`,
+                    });
+                } else if (error instanceof Error) {
+                    res.status(500).json({
                         error: error.message,
                     });
                 } else {
-                    if (error instanceof Error) {
-                        res.status(500).json({
-                            error: error.message,
-                        });
-                    } else {
-                        res.status(500).end();
-                    }
+                    res.status(500).end();
                 }
             }
         },
